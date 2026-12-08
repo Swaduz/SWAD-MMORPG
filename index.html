@@ -468,7 +468,7 @@ function message(text) {
 }
 
 // Атака гоблина
-function attack() {
+  async function attack() {
     if (hp <= 0) {
         message("Ты погиб! Нажми «Воскреснуть».");
         return;
@@ -535,7 +535,7 @@ function usePotion() {
 
     message("🧪 Ты использовал зелье здоровья!");
     update();
-    saveProgress();
+    await saveProgress();
 }
 restoreSession();
 </script>
