@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SWAD MMORPG</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -24,10 +24,7 @@ header {
     border-bottom: 2px solid #eab308;
 }
 
-header h1 {
-    margin: 0;
-    color: #facc15;
-}
+header h1 { margin: 0; color: #facc15; }
 
 .container {
     padding: 15px;
@@ -43,10 +40,33 @@ header h1 {
     margin-bottom: 15px;
 }
 
-h2 {
-    color: #facc15;
-    margin-top: 0;
+h2 { color: #facc15; margin-top: 0; }
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 6px 0;
+    border-radius: 8px;
+    border: 1px solid #4b5563;
+    background: #111827;
+    color: white;
+    font-size: 16px;
 }
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 15px;
+    margin: 4px 2px;
+    width: calc(100% - 8px);
+    cursor: pointer;
+}
+
+.attack { background: #b91c1c; }
+.heal { background: #15803d; }
 
 .stats {
     display: grid;
@@ -68,37 +88,9 @@ h2 {
     margin-top: 7px;
 }
 
-.fill {
-    height: 100%;
-    transition: width 0.3s;
-}
-
+.fill { height: 100%; transition: width 0.3s; }
 .hp { background: #ef4444; }
 .xp { background: #eab308; }
-
-button {
-    background: #2563eb;
-    color: white;
-    border: none;
-    padding: 13px;
-    border-radius: 8px;
-    font-size: 15px;
-    margin: 4px 2px;
-    width: calc(100% - 8px);
-    cursor: pointer;
-}
-
-button:active {
-    background: #1d4ed8;
-}
-
-.attack {
-    background: #b91c1c;
-}
-
-.heal {
-    background: #15803d;
-}
 
 .monster {
     font-size: 65px;
@@ -121,6 +113,8 @@ footer {
     color: #9ca3af;
     padding: 20px;
 }
+
+.hidden { display: none; }
 </style>
 </head>
 
@@ -133,17 +127,34 @@ footer {
 
 <div class="container">
 
+<div class="panel" id="authPanel">
+    <h2>🔐 Аккаунт игрока</h2>
+
+    <input id="email" type="email" placeholder="Электронная почта">
+    <input id="password" type="password" placeholder="Пароль (минимум 6 символов)">
+    <input id="nickname" type="text" placeholder="Игровой никнейм">
+
+    <button onclick="register()">📝 Регистрация</button>
+    <button onclick="login()">🚪 Войти</button>
+
+    <p id="authMessage"></p>
+</div>
+
+<div class="panel hidden" id="playerPanel">
+    <h2>👤 Профиль игрока</h2>
+    <p>Никнейм: <span id="playerName"></span></p>
+    <p>Статус: Аккаунт подключён</p>
+    <button onclick="logout()">Выйти из аккаунта</button>
+</div>
+
+<div id="game" class="hidden">
+
 <div class="panel">
     <h2>👤 Персонаж</h2>
 
     <div class="stats">
-        <div class="stat">
-            Имя: Герой
-        </div>
-
-        <div class="stat">
-            Уровень: <span id="level">1</span>
-        </div>
+        <div class="stat">Имя: <span id="heroName"></span></div>
+        <div class="stat">Уровень: <span id="level">1</span></div>
 
         <div class="stat">
             ❤️ HP: <span id="hp">100</span>/<span id="maxhp">100</span>
@@ -166,25 +177,15 @@ footer {
 
 <div class="panel">
     <h2>🌲 Лес монстров</h2>
-
     <div class="monster">👹</div>
-
-    <h3 style="text-align:center" id="monster">
-        Гоблин
-    </h3>
+    <h3 style="text-align:center">Гоблин</h3>
 
     <p style="text-align:center">
-        Здоровье монстра:
-        <span id="monsterhp">50</span>
+        Здоровье монстра: <span id="monsterhp">50</span>
     </p>
 
-    <button class="attack" onclick="attack()">
-        ⚔ АТАКОВАТЬ
-    </button>
-
-    <button class="heal" onclick="heal()">
-        ❤️ ВОССТАНОВИТЬ ЗДОРОВЬЕ
-    </button>
+    <button class="attack" onclick="attack()">⚔ АТАКОВАТЬ</button>
+    <button class="heal" onclick="heal()">❤️ ВОССТАНОВИТЬ ЗДОРОВЬЕ</button>
 </div>
 
 <div class="panel">
@@ -196,44 +197,168 @@ footer {
 <div class="panel">
     <h2>📜 Журнал приключений</h2>
     <div id="log">
-        Добро пожаловать в SWAD MMORPG!<br>
-        Ты появился в лесу. Победи первого гоблина!
+        Добро пожаловать в SWAD MMORPG!
     </div>
 </div>
 
 </div>
+</div>
 
-<footer>
-    SWAD MMORPG © 2026
-</footer>
+<footer>SWAD MMORPG © 2026</footer>
 
 <script>
+const SUPABASE_URL = "https://bjmvygdppvxjbxqonovv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kH397IqnYknoIG6zeUhm9Q_sAWZhPxj";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+
+function authMessage(text) {
+    document.getElementById("authMessage").innerText = text;
+}
+
+async function register() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const nickname = document.getElementById("nickname").value.trim();
+
+    if (!email || !password || !nickname) {
+        authMessage("Заполни все поля!");
+        return;
+    }
+
+    if (password.length < 6) {
+        authMessage("Пароль должен содержать минимум 6 символов.");
+        return;
+    }
+
+    if (nickname.length < 3 || nickname.length > 20) {
+        authMessage("Никнейм должен быть от 3 до 20 символов.");
+        return;
+    }
+
+    const { data, error } = await db.auth.signUp({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        authMessage("Ошибка регистрации: " + error.message);
+        return;
+    }
+
+    if (!data.session) {
+        authMessage("Аккаунт создан. Проверь почту, если потребуется подтверждение, затем войди.");
+        return;
+    }
+
+    const user = data.user;
+
+    const { error: profileError } = await db
+        .from("profiles")
+        .insert({
+            id: user.id,
+            nickname: nickname
+        });
+
+    if (profileError) {
+        authMessage("Аккаунт создан, но профиль не сохранился: " + profileError.message);
+        return;
+    }
+
+    currentUser = user;
+    showGame(nickname);
+}
+
+async function login() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await db.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        authMessage("Ошибка входа: " + error.message);
+        return;
+    }
+
+    currentUser = data.user;
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("nickname")
+        .eq("id", currentUser.id)
+        .single();
+
+    if (profileError) {
+        authMessage("Не удалось загрузить профиль: " + profileError.message);
+        return;
+    }
+
+    showGame(profile.nickname);
+}
+
+function showGame(nickname) {
+    document.getElementById("authPanel").classList.add("hidden");
+    document.getElementById("playerPanel").classList.remove("hidden");
+    document.getElementById("game").classList.remove("hidden");
+
+    document.getElementById("playerName").innerText = nickname;
+    document.getElementById("heroName").innerText = nickname;
+
+    authMessage("");
+    update();
+}
+
+async function logout() {
+    await db.auth.signOut();
+    currentUser = null;
+
+    document.getElementById("authPanel").classList.remove("hidden");
+    document.getElementById("playerPanel").classList.add("hidden");
+    document.getElementById("game").classList.add("hidden");
+}
+
+async function restoreSession() {
+    const { data } = await db.auth.getSession();
+
+    if (!data.session) return;
+
+    currentUser = data.session.user;
+
+    const { data: profile, error } = await db
+        .from("profiles")
+        .select("nickname")
+        .eq("id", currentUser.id)
+        .single();
+
+    if (!error && profile) {
+        showGame(profile.nickname);
+    }
+}
+
 let level = 1;
 let xp = 0;
 let nextXP = 100;
-
 let hp = 100;
 let maxHP = 100;
-
 let gold = 0;
 let damage = 15;
-
 let monsterHP = 50;
 let monsterMaxHP = 50;
-
 let potions = 3;
 
 function update() {
     document.getElementById("level").innerText = level;
     document.getElementById("xp").innerText = xp;
     document.getElementById("nextxp").innerText = nextXP;
-
     document.getElementById("hp").innerText = hp;
     document.getElementById("maxhp").innerText = maxHP;
-
     document.getElementById("gold").innerText = gold;
     document.getElementById("damage").innerText = damage;
-
     document.getElementById("monsterhp").innerText = monsterHP;
     document.getElementById("potions").innerText = potions;
 
@@ -245,7 +370,7 @@ function update() {
 }
 
 function message(text) {
-    let log = document.getElementById("log");
+    const log = document.getElementById("log");
     log.innerHTML += "<br>" + text;
     log.scrollTop = log.scrollHeight;
 }
@@ -257,7 +382,6 @@ function attack() {
     }
 
     monsterHP -= damage;
-
     message("⚔ Ты нанес гоблину " + damage + " урона!");
 
     if (monsterHP <= 0) {
@@ -272,7 +396,6 @@ function attack() {
             maxHP += 20;
             hp = maxHP;
             damage += 5;
-
             message("⭐ НОВЫЙ УРОВЕНЬ: " + level);
         }
 
@@ -280,9 +403,7 @@ function attack() {
         message("👹 Появился новый гоблин!");
     } else {
         hp -= 8;
-
         if (hp < 0) hp = 0;
-
         message("👹 Гоблин атакует! Ты потерял 8 HP.");
     }
 
@@ -290,14 +411,8 @@ function attack() {
 }
 
 function heal() {
-    if (hp <= 0) {
-        hp = maxHP;
-        message("❤️ Ты восстановился!");
-    } else {
-        hp = maxHP;
-        message("❤️ Здоровье полностью восстановлено!");
-    }
-
+    hp = maxHP;
+    message("❤️ Здоровье полностью восстановлено!");
     update();
 }
 
@@ -314,13 +429,17 @@ function usePotion() {
 
     potions--;
     hp = Math.min(maxHP, hp + 50);
-
     message("🧪 Ты использовал зелье здоровья!");
-
     update();
 }
 
-update();
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+        currentUser = null;
+    }
+});
+
+restoreSession();
 </script>
 
 </body>
