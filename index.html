@@ -222,15 +222,19 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let currentClass = null;
 let currentNickname = "";
+    
     // Игровые параметры персонажа
 let playerLevel = 1;
-let playerXP = 0;
+let playerXP = 0; 
 let nextXP = 100;
-let hp = 100;
+let hp = 100;  
 let maxHP = 100;
-let damage = 15;
+    
+let damage = 10;
+    
 let monsterHP = 100;
 let monsterMaxHP = 100;
+    
 let potions = 9999;
 
 function authMessage(text) {
@@ -434,23 +438,23 @@ function attack() {
         playerXP += 1;
     if (Math.random() < 0.5) {
     magicStonesCommon++;
+        
     message("💎 Выпал магический камень обычного ранга!");
 } else {
     message("К сожалению, магический камень не выпал.");
 }
 
-        message("⭐ Получено 40 опыта!");
-        message("💰 Получено 10 золота!");
+        message("⭐ Получено 1 опыта!");
 
         while (playerXP >= nextXP) {
             playerXP -= nextXP;
             playerLevel++;
 
-            nextXP = Math.floor(nextXP * 1.5);
+            nextXP = Math.floor(nextXP * 2);
 
-            maxHP += 20;
+            maxHP += 20, +=30, +=40, +=50;
             hp = maxHP;
-            damage += 5;
+            damage += 10, +=20, +=30;
 
             message("🎉 НОВЫЙ УРОВЕНЬ: " + playerLevel);
         }
@@ -460,11 +464,11 @@ function attack() {
         message("👹 Появился новый гоблин!");
 
     } else {
-        hp -= 8;
+        hp -= 1;
 
         if (hp < 0) hp = 0;
 
-        message("👹 Гоблин атакует! Ты потерял 8 HP.");
+        message("👹 Гоблин атакует! Ты потерял 1 HP.");
     }
 
     update();
@@ -472,7 +476,7 @@ function attack() {
 
 function heal() {
     hp = maxHP;
-    message("❤️ Здоровье полностью восстановлено!");
+    message("❤️ Вы воскреснулы");
     update();
 }
 
@@ -488,7 +492,7 @@ function usePotion() {
     }
 
     potions--;
-    hp = Math.min(maxHP, hp + 50);
+    hp = Math.min(maxHP, hp +=100%);
     message("🧪 Ты использовал зелье здоровья!");
     update();
 }
