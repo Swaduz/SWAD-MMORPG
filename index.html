@@ -222,8 +222,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let currentClass = null;
 let currentNickname = "";
-    
-    // Игровые параметры персонажа
+// Игровые параметры персонажа
 let playerLevel = 1;
 let playerXP = 0;
     
@@ -399,7 +398,99 @@ async function restoreSession() {
         }
     }
 }
+// Обновление характеристик и полосок
+function update() {
+    document.getElementById("level").textContent = playerLevel;
+    document.getElementById("xp").textContent = playerXP;
+    document.getElementById("nextxp").textContent = nextXP;
 
+    document.getElementById("hp").textContent = hp;
+    document.getElementById("maxhp").textContent = maxHP;
+    document.getElementById("damage").textContent = damage;
+    document.getElementById("monsterhp").textContent = monsterHP;
+    document.getElementById("potions").textContent = potions;
+
+    document.getElementById("hpbar").style.width =
+        Math.max(0, hp / maxHP * 100) + "%";
+
+    document.getElementById("xpbar").style.width =
+        Math.max(0, playerXP / nextXP * 100) + "%";
+}
+
+// Сообщения в журнале
+function message(text) {
+    const log = document.getElementById("log");
+    log.innerHTML += "<br>" + text;
+    log.scrollTop = log.scrollHeight;
+}
+
+// Атака гоблина
+function attack() {
+    if (hp <= 0) {
+        message("Ты погиб! Нажми «Воскреснуть».");
+        return;
+    }
+
+    monsterHP -= damage;
+
+    message("⚔ Ты нанес гоблину " + damage + " урона!");
+
+    if (monsterHP <= 0) {
+        message("🏆 Ты победил гоблина!");
+
+        playerXP += 1;
+        message("⭐ Получено 1 опыта!");
+
+        while (playerXP >= nextXP) {
+            playerXP -= nextXP;
+            playerLevel++;
+            nextXP *= 2;
+
+            maxHP += 20;
+            hp = maxHP;
+            damage += 10;
+
+            message("🎉 Новый уровень: " + playerLevel);
+        }
+
+        monsterHP = monsterMaxHP;
+        message("👹 Появился новый гоблин!");
+    } else {
+        hp -= 1;
+
+        if (hp < 0) hp = 0;
+
+        message("👹 Гоблин атакует! Ты потерял 1 HP.");
+    }
+
+    update();
+}
+
+// Восстановление здоровья
+function heal() {
+    hp = maxHP;
+    message("❤️ Здоровье восстановлено!");
+    update();
+}
+
+// Использование зелья
+function usePotion() {
+    if (potions <= 0) {
+        message("Зелья закончились!");
+        return;
+    }
+
+    if (hp >= maxHP) {
+        message("Здоровье уже полное!");
+        return;
+    }
+
+    potions--;
+    hp = Math.min(maxHP, hp + 50);
+
+    message("🧪 Ты использовал зелье здоровья!");
+    update();
+}
 restoreSession();
 </script>
 
