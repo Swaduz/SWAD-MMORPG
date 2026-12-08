@@ -131,7 +131,7 @@ footer {
     <h2>🔐 Аккаунт игрока</h2>
 
     <input id="email" type="email" placeholder="Электронная почта">
-    <input id="password" type="password" placeholder="Пароль (минимум 6 символов)">
+    <input id="password" type="password" placeholder="Пароль (минимум 8 символов)">
     <input id="nickname" type="text" placeholder="Игровой никнейм">
 
     <button onclick="register()">📝 Регистрация</button>
@@ -180,7 +180,6 @@ footer {
         </div>
     </div>
 
-    <p>💰 Золото: <span id="gold">0</span></p>
     <p>⚔ Сила атаки: <span id="damage">15</span></p>
 
 <div class="panel">
@@ -189,16 +188,16 @@ footer {
     <h3 style="text-align:center">Гоблин</h3>
 
     <p style="text-align:center">
-        Здоровье монстра: <span id="monsterhp">50</span>
+        Здоровье монстра: <span id="monsterhp">100</span>
     </p>
 
     <button class="attack" onclick="attack()">⚔ АТАКОВАТЬ</button>
-    <button class="heal" onclick="heal()">❤️ ВОССТАНОВИТЬ ЗДОРОВЬЕ</button>
+    <button class="heal" onclick="heal()">❤️ ВОСКРЕСНУТ </button>
 </div>
 
 <div class="panel">
     <h2>🎒 Инвентарь</h2>
-    <p>Зелья здоровья: <span id="potions">3</span></p>
+    <p>Зелья здоровья: <span id="potions">9999</span></p>
     <button onclick="usePotion()">Использовать зелье</button>
 </div>
 
@@ -227,17 +226,12 @@ let currentNickname = "";
 let playerLevel = 1;
 let playerXP = 0;
 let nextXP = 100;
-
 let hp = 100;
 let maxHP = 100;
-
-let gold = 0;
 let damage = 15;
-
-let monsterHP = 50;
-let monsterMaxHP = 50;
-
-let potions = 3;
+let monsterHP = 100;
+let monsterMaxHP = 100;
+let potions = 9999;
 
 function authMessage(text) {
     document.getElementById("authMessage").innerText = text;
