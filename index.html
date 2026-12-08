@@ -399,23 +399,23 @@ async function restoreSession() {
         }
     }
 }
-
 function update() {
-    document.getElementById("level").innerText = level;
-    document.getElementById("xp").innerText = xp;
-    document.getElementById("nextxp").innerText = nextXP;
-    document.getElementById("hp").innerText = hp;
-    document.getElementById("maxhp").innerText = maxHP;
-    document.getElementById("gold").innerText = gold;
-    document.getElementById("damage").innerText = damage;
-    document.getElementById("monsterhp").innerText = monsterHP;
-    document.getElementById("potions").innerText = potions;
+    document.getElementById("level").textContent = String(playerLevel);
+    document.getElementById("xp").textContent = String(playerXP);
+    document.getElementById("nextxp").textContent = String(nextXP);
+
+    document.getElementById("hp").textContent = hp;
+    document.getElementById("maxhp").textContent = maxHP;
+    document.getElementById("gold").textContent = gold;
+    document.getElementById("damage").textContent = damage;
+    document.getElementById("monsterhp").textContent = monsterHP;
+    document.getElementById("potions").textContent = potions;
 
     document.getElementById("hpbar").style.width =
         (hp / maxHP * 100) + "%";
 
     document.getElementById("xpbar").style.width =
-        (xp / nextXP * 100) + "%";
+        (playerXP / nextXP * 100) + "%";
 }
 
 function message(text) {
