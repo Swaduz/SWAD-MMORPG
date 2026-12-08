@@ -180,7 +180,7 @@ footer {
         </div>
     </div>
 
-    <p>⚔ Сила атаки: <span id="damage">15</span></p>
+    <p>⚔ Сила атаки: <span id="damage">10</span></p>
 
 <div class="panel">
     <h2>🌲 Лес монстров</h2>
@@ -197,7 +197,7 @@ footer {
 
 <div class="panel">
     <h2>🎒 Инвентарь</h2>
-    <p>Зелья здоровья: <span id="potions">9999</span></p>
+    <p>Зелья здоровья: <span id="potions">99999</span></p>
     <button onclick="usePotion()">Использовать зелье</button>
 </div>
 
@@ -424,7 +424,7 @@ function message(text) {
 
 function attack() {
     if (hp <= 0) {
-        message("Ты погиб! Нажми восстановление здоровья.");
+        message("Ты погиб! Нажми воскреснут!");
         return;
     }
 
@@ -452,9 +452,9 @@ function attack() {
 
             nextXP = Math.floor(nextXP * 2);
 
-            maxHP += 20, +=30, +=40, +=50;
+            maxHP += 20;
             hp = maxHP;
-            damage += 10, +=20, +=30;
+            damage +=10;
 
             message("🎉 НОВЫЙ УРОВЕНЬ: " + playerLevel);
         }
@@ -492,7 +492,7 @@ function usePotion() {
     }
 
     potions--;
-    hp = Math.min(maxHP, hp +=100%);
+    hp = Math.min(maxHP, hp +=100);
     message("🧪 Ты использовал зелье здоровья!");
     update();
 }
