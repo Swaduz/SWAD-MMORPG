@@ -145,6 +145,16 @@ footer {
     <p>Никнейм: <span id="playerName"></span></p>
     <p>Статус: Аккаунт подключён</p>
     <button onclick="logout()">Выйти из аккаунта</button>
+</div> <div class="panel hidden" id="classPanel">
+    <h2>Выбери класс персонажа</h2>
+
+    <button onclick="chooseClass('Воин')">⚔️ Воин</button>
+    <button onclick="chooseClass('Стрелок')">🏹 Стрелок</button>
+    <button onclick="chooseClass('Паладин')">🛡️ Паладин</button>
+    <button onclick="chooseClass('Маг')">🔮 Маг</button>
+    <button onclick="chooseClass('Жнец')">☠️ Жнец</button>
+
+    <p id="classMessage"></p>
 </div>
 
 <div id="game" class="hidden">
@@ -164,6 +174,7 @@ footer {
         </div>
 
         <div class="stat">
+            <div class="stat">Класс: <span id="heroClass"></span></div>
             ⭐ Опыт: <span id="xp">0</span>/<span id="nextxp">100</span>
             <div class="bar">
                 <div class="fill xp" id="xpbar" style="width:0%"></div>
@@ -213,6 +224,8 @@ const SUPABASE_KEY = "sb_publishable_kH397IqnYknoIG6zeUhm9Q_sAWZhPxj";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
+let currentClass = null;
+let currentNickname = "";
 
 function authMessage(text) {
     document.getElementById("authMessage").innerText = text;
@@ -259,7 +272,7 @@ async function register() {
     }
 
     currentUser = data.user;
-    showGame(nickname);
+    showClassSelection(nickname);
 }
 
 async function login() {
@@ -280,7 +293,7 @@ async function login() {
 
     const { data: profile, error: profileError } = await db
         .from("profiles")
-        .select("nickname")
+        .select("nickname, character_class")
         .eq("id", currentUser.id)
         .single();
 
@@ -289,9 +302,22 @@ async function login() {
         return;
     }
 
-    showGame(profile.nickname);
-}
+    currentClass = profile.character_class;
 
+    if (currentClass) {
+        showGame(profile.nickname);
+    } else {
+        showClassSelection(profile.nickname);
+    }
+}
+function showClassSelection(nickname) {
+    currentNickname = nickname;
+
+    document.getElementById("authPanel").classList.add("hidden");
+    document.getElementById("playerPanel").classList.add("hidden");
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("classPanel").classList.remove("hidden");
+}
 function showGame(nickname) {
     document.getElementById("authPanel").classList.add("hidden");
     document.getElementById("playerPanel").classList.remove("hidden");
@@ -299,48 +325,67 @@ function showGame(nickname) {
 
     document.getElementById("playerName").innerText = nickname;
     document.getElementById("heroName").innerText = nickname;
+    document.getElementById("heroClass").innerText = currentClass || "Не выбран";
 
     authMessage("");
     update();
 }
+async function chooseClass(className) {
+    document.getElementById("classMessage").innerText = "Сохраняю класс...";
 
+    const { error } = await db
+        .from("profiles")
+        .update({ character_class: className })
+        .eq("id", currentUser.id);
+
+    if (error) {
+        document.getElementById("classMessage").innerText =
+            "Ошибка сохранения: " + error.message;
+        return;
+    }
+
+    currentClass = className;
+    showGame(currentNickname);
+}
 async function logout() {
     await db.auth.signOut();
+
     currentUser = null;
+    currentClass = null;
+    currentNickname = "";
 
     document.getElementById("authPanel").classList.remove("hidden");
     document.getElementById("playerPanel").classList.add("hidden");
+    document.getElementById("classPanel").classList.add("hidden");
     document.getElementById("game").classList.add("hidden");
 }
 
 async function restoreSession() {
     const { data } = await db.auth.getSession();
 
-    if (!data.session) return;
+    if (data.session) {
+        currentUser = data.session.user;
 
-    currentUser = data.session.user;
+        const { data: profile, error } = await db
+            .from("profiles")
+            .select("nickname, character_class")
+            .eq("id", currentUser.id)
+            .single();
 
-    const { data: profile, error } = await db
-        .from("profiles")
-        .select("nickname")
-        .eq("id", currentUser.id)
-        .single();
+        if (error) {
+            authMessage("Ошибка загрузки профиля: " + error.message);
+            return;
+        }
 
-    if (!error && profile) {
-        showGame(profile.nickname);
+        currentClass = profile.character_class;
+
+        if (currentClass) {
+            showGame(profile.nickname);
+        } else {
+            showClassSelection(profile.nickname);
+        }
     }
 }
-
-let level = 1;
-let xp = 0;
-let nextXP = 100;
-let hp = 100;
-let maxHP = 100;
-let gold = 0;
-let damage = 15;
-let monsterHP = 50;
-let monsterMaxHP = 50;
-let potions = 3;
 
 function update() {
     document.getElementById("level").innerText = level;
