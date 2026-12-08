@@ -224,6 +224,21 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let currentClass = null;
 let currentNickname = "";
+    // Игровые параметры персонажа
+let level = 1;
+let xp = 0;
+let nextXP = 100;
+
+let hp = 100;
+let maxHP = 100;
+
+let gold = 0;
+let damage = 15;
+
+let monsterHP = 50;
+let monsterMaxHP = 50;
+
+let potions = 3;
 
 function authMessage(text) {
     document.getElementById("authMessage").innerText = text;
