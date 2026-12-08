@@ -253,13 +253,13 @@ async function register() {
         return;
     }
 
-    if (password.length < 6) {
-        authMessage("Пароль должен содержать минимум 6 символов.");
+    if (password.length < 8) {
+        authMessage("Пароль должен содержать минимум 8 символов.");
         return;
     }
 
-    if (nickname.length < 3 || nickname.length > 20) {
-        authMessage("Никнейм должен быть от 3 до 20 символов.");
+    if (nickname.length < 5 || nickname.length > 20) {
+        authMessage("Никнейм должен быть от 5 до 20 символов.");
         return;
     }
 
@@ -426,7 +426,7 @@ function message(text) {
 
 function attack() {
     if (hp <= 0) {
-        message("Ты погиб! Нажми восстановление здоровья.");
+        message("Ты погиб! Нажми на воскреснут.");
         return;
     }
 
@@ -436,18 +436,22 @@ function attack() {
     if (monsterHP <= 0) {
         message("🏆 Ты победил гоблина!");
         xp += 40;
-        gold += 10;
+        gold += 1
 
-        if (xp >= nextXP) {
-            xp -= nextXP;
-            level++;
-            nextXP = Math.floor(nextXP * 1.5);
-            maxHP += 20;
-            hp = maxHP;
-            damage += 5;
-            message("⭐ НОВЫЙ УРОВЕНЬ: " + level);
-        }
+        playerXP += 40;
 
+if (playerXP >= nextXP) {
+    playerXP -= nextXP;
+    playerLevel++;
+
+    nextXP = Math.floor(nextXP * 1.5);
+    maxHP += 20;
+    hp = maxHP;
+    damage += 5;
+
+    message("⭐ НОВЫЙ УРОВЕНЬ: " + playerLevel);
+}
+        
         monsterHP = monsterMaxHP;
         message("👹 Появился новый гоблин!");
     } else {
