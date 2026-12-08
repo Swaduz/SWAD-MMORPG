@@ -364,7 +364,7 @@ async function showGame(nickname) {
 
     const { data, error } = await db
         .from("profiles")
-        .select("level, xp, next_xp, hp, max_hp, damage, potions")
+        .select("level, xp, next_xp, hp, max_hp, damage, potions, monster_hp")
         .eq("id", currentUser.id)
         .single();
 
