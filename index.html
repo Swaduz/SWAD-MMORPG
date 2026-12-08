@@ -507,7 +507,7 @@ function message(text) {
     }
 
     update();
-    saveProgress();
+    await saveProgress();
 }
 
 // Восстановление здоровья
@@ -519,7 +519,7 @@ function heal() {
 }
 
 // Использование зелья
-function usePotion() {
+ async function usePotion() {
     if (potions <= 0) {
         message("Зелья закончились!");
         return;
