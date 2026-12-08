@@ -252,7 +252,8 @@ async function saveProgress() {
             hp: hp,
             max_hp: maxHP,
             damage: damage,
-            potions: potions
+            potions: potions,
+            monster_hp: monsterHP
         })
         .eq("id", currentUser.id);
 
