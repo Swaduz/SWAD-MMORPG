@@ -218,7 +218,7 @@ function authMessage(text) {
     document.getElementById("authMessage").innerText = text;
 }
 
-async function register() {
+async function register() async function register() {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const nickname = document.getElementById("nickname").value.trim();
@@ -240,7 +240,12 @@ async function register() {
 
     const { data, error } = await db.auth.signUp({
         email: email,
-        password: password
+        password: password,
+        options: {
+            data: {
+                nickname: nickname
+            }
+        }
     });
 
     if (error) {
@@ -249,25 +254,11 @@ async function register() {
     }
 
     if (!data.session) {
-        authMessage("Аккаунт создан. Проверь почту, если потребуется подтверждение, затем войди.");
+        authMessage("Аккаунт создан. Теперь войди в игру.");
         return;
     }
 
-    const user = data.user;
-
-    const { error: profileError } = await db
-        .from("profiles")
-        .insert({
-            id: user.id,
-            nickname: nickname
-        });
-
-    if (profileError) {
-        authMessage("Аккаунт создан, но профиль не сохранился: " + profileError.message);
-        return;
-    }
-
-    currentUser = user;
+    currentUser = data.user;
     showGame(nickname);
 }
 
