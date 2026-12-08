@@ -239,7 +239,28 @@ let monsterMaxHP = 100;
     
 let potions = 9999;
 
-function authMessage(text) {
+// Сохранение прогресса персонажа
+async function saveProgress() {
+    if (!currentUser) return;
+
+    const { error } = await db
+        .from("profiles")
+        .update({
+            level: playerLevel,
+            xp: playerXP,
+            next_xp: nextXP,
+            hp: hp,
+            max_hp: maxHP,
+            damage: damage,
+            potions: potions
+        })
+        .eq("id", currentUser.id);
+
+    if (error) {
+        message("Ошибка сохранения: " + error.message);
+    }
+}
+    function authMessage(text) {
     document.getElementById("authMessage").innerText = text;
 }
 
