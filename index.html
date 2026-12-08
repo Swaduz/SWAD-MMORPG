@@ -290,6 +290,7 @@ async function login() {
     }
 
     currentUser = data.user;
+    authMessage("Вход успешен. Загружаю профиль...");
 
     const { data: profile, error: profileError } = await db
         .from("profiles")
