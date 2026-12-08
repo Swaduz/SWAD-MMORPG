@@ -352,7 +352,7 @@ function showClassSelection(nickname) {
     document.getElementById("game").classList.add("hidden");
     document.getElementById("classPanel").classList.remove("hidden");
 }
-function showGame(nickname) {
+async function showGame(nickname) {
     document.getElementById("authPanel").classList.add("hidden");
     document.getElementById("playerPanel").classList.remove("hidden");
     document.getElementById("game").classList.remove("hidden");
@@ -360,6 +360,25 @@ function showGame(nickname) {
     document.getElementById("playerName").innerText = nickname;
     document.getElementById("heroName").innerText = nickname;
     document.getElementById("heroClass").innerText = currentClass || "Не выбран";
+
+    const { data, error } = await db
+        .from("profiles")
+        .select("level, xp, next_xp, hp, max_hp, damage, potions")
+        .eq("id", currentUser.id)
+        .single();
+
+    if (error) {
+        message("Ошибка загрузки прогресса: " + error.message);
+        return;
+    }
+
+    playerLevel = data.level;
+    playerXP = data.xp;
+    nextXP = data.next_xp;
+    hp = data.hp;
+    maxHP = data.max_hp;
+    damage = data.damage;
+    potions = data.potions;
 
     authMessage("");
     update();
