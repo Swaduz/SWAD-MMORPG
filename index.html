@@ -416,7 +416,9 @@ function update() {
 
     document.getElementById("xpbar").style.width =
         Math.max(0, Math.min(100, playerXP / nextXP * 100)) + "%";
-}
+
+console.log("HP bar:", document.getElementById("hpbar").style.width);
+console.log("XP bar:", document.getElementById("xpbar").style.width);}
 
 function message(text) {
     const log = document.getElementById("log");
