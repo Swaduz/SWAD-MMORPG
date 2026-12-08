@@ -426,37 +426,45 @@ function message(text) {
 
 function attack() {
     if (hp <= 0) {
-        message("Ты погиб! Нажми на воскреснут.");
+        message("Ты погиб! Нажми восстановление здоровья.");
         return;
     }
 
     monsterHP -= damage;
+
     message("⚔ Ты нанес гоблину " + damage + " урона!");
 
     if (monsterHP <= 0) {
         message("🏆 Ты победил гоблина!");
-        xp += 40;
-        gold += 1
 
         playerXP += 40;
+        gold += 10;
 
-if (playerXP >= nextXP) {
-    playerXP -= nextXP;
-    playerLevel++;
+        message("⭐ Получено 40 опыта!");
+        message("💰 Получено 10 золота!");
 
-    nextXP = Math.floor(nextXP * 1.5);
-    maxHP += 20;
-    hp = maxHP;
-    damage += 5;
+        while (playerXP >= nextXP) {
+            playerXP -= nextXP;
+            playerLevel++;
 
-    message("⭐ НОВЫЙ УРОВЕНЬ: " + playerLevel);
-}
-        
+            nextXP = Math.floor(nextXP * 1.5);
+
+            maxHP += 20;
+            hp = maxHP;
+            damage += 5;
+
+            message("🎉 НОВЫЙ УРОВЕНЬ: " + playerLevel);
+        }
+
         monsterHP = monsterMaxHP;
+
         message("👹 Появился новый гоблин!");
+
     } else {
         hp -= 8;
+
         if (hp < 0) hp = 0;
+
         message("👹 Гоблин атакует! Ты потерял 8 HP.");
     }
 
