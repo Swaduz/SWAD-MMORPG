@@ -1,8 +1,326 @@
-document.getElementById("xp").innerText = xp;
-    document.getElementById("level").innerText = level;
-    document.getElementById("monster").innerText =
-    "Гоблин — " + monsterHP + " HP";
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWAD MMORPG</title>
+
+<style>
+* {
+    box-sizing: border-box;
 }
+
+body {
+    margin: 0;
+    background: #111827;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #172554;
+    padding: 18px;
+    text-align: center;
+    border-bottom: 2px solid #eab308;
+}
+
+header h1 {
+    margin: 0;
+    color: #facc15;
+}
+
+.container {
+    padding: 15px;
+    max-width: 700px;
+    margin: auto;
+}
+
+.panel {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+h2 {
+    color: #facc15;
+    margin-top: 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat {
+    background: #111827;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.bar {
+    height: 13px;
+    background: #374151;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 7px;
+}
+
+.fill {
+    height: 100%;
+    transition: width 0.3s;
+}
+
+.hp { background: #ef4444; }
+.xp { background: #eab308; }
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 15px;
+    margin: 4px 2px;
+    width: calc(100% - 8px);
+    cursor: pointer;
+}
+
+button:active {
+    background: #1d4ed8;
+}
+
+.attack {
+    background: #b91c1c;
+}
+
+.heal {
+    background: #15803d;
+}
+
+.monster {
+    font-size: 65px;
+    text-align: center;
+    padding: 15px;
+}
+
+#log {
+    height: 150px;
+    overflow-y: auto;
+    background: #111827;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    color: #9ca3af;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚔ SWAD MMORPG ⚔</h1>
+    <p>Мир приключений начинается!</p>
+</header>
+
+<div class="container">
+
+<div class="panel">
+    <h2>👤 Персонаж</h2>
+
+    <div class="stats">
+        <div class="stat">
+            Имя: Герой
+        </div>
+
+        <div class="stat">
+            Уровень: <span id="level">1</span>
+        </div>
+
+        <div class="stat">
+            ❤️ HP: <span id="hp">100</span>/<span id="maxhp">100</span>
+            <div class="bar">
+                <div class="fill hp" id="hpbar" style="width:100%"></div>
+            </div>
+        </div>
+
+        <div class="stat">
+            ⭐ Опыт: <span id="xp">0</span>/<span id="nextxp">100</span>
+            <div class="bar">
+                <div class="fill xp" id="xpbar" style="width:0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <p>💰 Золото: <span id="gold">0</span></p>
+    <p>⚔ Сила атаки: <span id="damage">15</span></p>
+</div>
+
+<div class="panel">
+    <h2>🌲 Лес монстров</h2>
+
+    <div class="monster">👹</div>
+
+    <h3 style="text-align:center" id="monster">
+        Гоблин
+    </h3>
+
+    <p style="text-align:center">
+        Здоровье монстра:
+        <span id="monsterhp">50</span>
+    </p>
+
+    <button class="attack" onclick="attack()">
+        ⚔ АТАКОВАТЬ
+    </button>
+
+    <button class="heal" onclick="heal()">
+        ❤️ ВОССТАНОВИТЬ ЗДОРОВЬЕ
+    </button>
+</div>
+
+<div class="panel">
+    <h2>🎒 Инвентарь</h2>
+    <p>Зелья здоровья: <span id="potions">3</span></p>
+    <button onclick="usePotion()">Использовать зелье</button>
+</div>
+
+<div class="panel">
+    <h2>📜 Журнал приключений</h2>
+    <div id="log">
+        Добро пожаловать в SWAD MMORPG!<br>
+        Ты появился в лесу. Победи первого гоблина!
+    </div>
+</div>
+
+</div>
+
+<footer>
+    SWAD MMORPG © 2026
+</footer>
+
+<script>
+let level = 1;
+let xp = 0;
+let nextXP = 100;
+
+let hp = 100;
+let maxHP = 100;
+
+let gold = 0;
+let damage = 15;
+
+let monsterHP = 50;
+let monsterMaxHP = 50;
+
+let potions = 3;
+
+function update() {
+    document.getElementById("level").innerText = level;
+    document.getElementById("xp").innerText = xp;
+    document.getElementById("nextxp").innerText = nextXP;
+
+    document.getElementById("hp").innerText = hp;
+    document.getElementById("maxhp").innerText = maxHP;
+
+    document.getElementById("gold").innerText = gold;
+    document.getElementById("damage").innerText = damage;
+
+    document.getElementById("monsterhp").innerText = monsterHP;
+    document.getElementById("potions").innerText = potions;
+
+    document.getElementById("hpbar").style.width =
+        (hp / maxHP * 100) + "%";
+
+    document.getElementById("xpbar").style.width =
+        (xp / nextXP * 100) + "%";
+}
+
+function message(text) {
+    let log = document.getElementById("log");
+    log.innerHTML += "<br>" + text;
+    log.scrollTop = log.scrollHeight;
+}
+
+function attack() {
+    if (hp <= 0) {
+        message("Ты погиб! Нажми восстановление здоровья.");
+        return;
+    }
+
+    monsterHP -= damage;
+
+    message("⚔ Ты нанес гоблину " + damage + " урона!");
+
+    if (monsterHP <= 0) {
+        message("🏆 Ты победил гоблина!");
+        xp += 40;
+        gold += 10;
+
+        if (xp >= nextXP) {
+            xp -= nextXP;
+            level++;
+            nextXP = Math.floor(nextXP * 1.5);
+            maxHP += 20;
+            hp = maxHP;
+            damage += 5;
+
+            message("⭐ НОВЫЙ УРОВЕНЬ: " + level);
+        }
+
+        monsterHP = monsterMaxHP;
+        message("👹 Появился новый гоблин!");
+    } else {
+        hp -= 8;
+
+        if (hp < 0) hp = 0;
+
+        message("👹 Гоблин атакует! Ты потерял 8 HP.");
+    }
+
+    update();
+}
+
+function heal() {
+    if (hp <= 0) {
+        hp = maxHP;
+        message("❤️ Ты восстановился!");
+    } else {
+        hp = maxHP;
+        message("❤️ Здоровье полностью восстановлено!");
+    }
+
+    update();
+}
+
+function usePotion() {
+    if (potions <= 0) {
+        message("❌ Зелий больше нет!");
+        return;
+    }
+
+    if (hp >= maxHP) {
+        message("Здоровье уже полное!");
+        return;
+    }
+
+    potions--;
+    hp = Math.min(maxHP, hp + 50);
+
+    message("🧪 Ты использовал зелье здоровья!");
+
+    update();
+}
+
+update();
 </script>
 
 </body>
