@@ -218,7 +218,7 @@ function authMessage(text) {
     document.getElementById("authMessage").innerText = text;
 }
 
-async function register() async function register() {
+async function register() {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const nickname = document.getElementById("nickname").value.trim();
