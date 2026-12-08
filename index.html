@@ -225,8 +225,10 @@ let currentNickname = "";
     
     // Игровые параметры персонажа
 let playerLevel = 1;
-let playerXP = 0; 
+let playerXP = 0;
+    
 let nextXP = 100;
+    
 let hp = 100;  
 let maxHP = 100;
     
@@ -398,9 +400,9 @@ async function restoreSession() {
     }
 }
 function update() {
-    document.getElementById("level").textContent = String(playerLevel);
-    document.getElementById("xp").textContent = String(playerXP);
-    document.getElementById("nextxp").textContent = String(nextXP);
+    document.getElementById("level").textContent = playerLevel;
+    document.getElementById("xp").textContent = playerXP;
+    document.getElementById("nextxp").textContent = nextXP;
 
     document.getElementById("hp").textContent = hp;
     document.getElementById("maxhp").textContent = maxHP;
@@ -410,10 +412,10 @@ function update() {
     document.getElementById("potions").textContent = potions;
 
     document.getElementById("hpbar").style.width =
-        (hp / maxHP * 100) + "%";
+        Math.max(0, Math.min(100, hp / maxHP * 100)) + "%";
 
     document.getElementById("xpbar").style.width =
-        (playerXP / nextXP * 100) + "%";
+        Math.max(0, Math.min(100, playerXP / nextXP * 100)) + "%";
 }
 
 function message(text) {
