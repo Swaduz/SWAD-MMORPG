@@ -437,8 +437,13 @@ function attack() {
     if (monsterHP <= 0) {
         message("🏆 Ты победил гоблина!");
 
-        playerXP += 40;
-        gold += 10;
+        playerXP += 1;
+    if (Math.random() < 0.5) {
+    magicStonesCommon++;
+    message("💎 Выпал магический камень обычного ранга!");
+} else {
+    message("К сожалению, магический камень не выпал.");
+}
 
         message("⭐ Получено 40 опыта!");
         message("💰 Получено 10 золота!");
