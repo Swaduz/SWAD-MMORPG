@@ -531,7 +531,7 @@ async function usePotion() {
     }
 
     potions--;
-    hp = Math.min(maxHP, hp + 50);
+    hp = maxHP;
 
     message("🧪 Ты использовал зелье здоровья!");
     update();
