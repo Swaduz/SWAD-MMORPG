@@ -8,23 +8,29 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
-    background: #111827;
+    background: #090d18;
     color: white;
     font-family: Arial, sans-serif;
 }
 
 header {
-    background: #172554;
+    background: linear-gradient(180deg, #172033, #090d18);
     padding: 18px;
     text-align: center;
-    border-bottom: 2px solid #eab308;
+    border-bottom: 2px solid #b8860b;
 }
 
-header h1 { margin: 0; color: #facc15; }
+header h1 {
+    margin: 0;
+    color: #facc15;
+    text-shadow: 0 0 12px #b8860b;
+}
 
 .container {
     padding: 15px;
@@ -34,13 +40,16 @@ header h1 { margin: 0; color: #facc15; }
 
 .panel {
     background: #1f2937;
-    border: 1px solid #374151;
+    border: 1px solid #8b6914;
     border-radius: 12px;
     padding: 15px;
     margin-bottom: 15px;
 }
 
-h2 { color: #facc15; margin-top: 0; }
+h2 {
+    color: #facc15;
+    margin-top: 0;
+}
 
 input {
     width: 100%;
@@ -65,8 +74,75 @@ button {
     cursor: pointer;
 }
 
-.attack { background: #b91c1c; }
-.heal { background: #15803d; }
+button:active {
+    transform: scale(0.98);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ГЛАВНОЕ МЕНЮ */
+
+.main-menu {
+    text-align: center;
+    padding: 20px 15px;
+    background: linear-gradient(180deg, #1c2537, #090d18);
+    border: 2px solid #b8860b;
+    border-radius: 16px;
+    box-shadow: 0 0 25px #000;
+}
+
+.menu-decoration {
+    font-size: 55px;
+    margin: 20px 0;
+}
+
+.menu-title {
+    font-size: 32px;
+    color: #facc15;
+    text-shadow: 0 0 15px #b8860b;
+    margin: 10px 0;
+}
+
+.menu-subtitle {
+    color: #d1d5db;
+    margin-bottom: 25px;
+}
+
+.menu-button {
+    background: linear-gradient(90deg, #78350f, #b45309);
+    border: 1px solid #facc15;
+    padding: 16px;
+    font-size: 17px;
+    margin: 7px 0;
+    border-radius: 9px;
+}
+
+.menu-button:hover {
+    background: linear-gradient(90deg, #92400e, #d97706);
+}
+
+.menu-user {
+    color: #facc15;
+    margin-bottom: 20px;
+}
+
+.menu-page {
+    margin-top: 20px;
+    padding: 15px;
+    background: #111827;
+    border: 1px solid #b8860b;
+    border-radius: 10px;
+}
+
+.attack {
+    background: #b91c1c;
+}
+
+.heal {
+    background: #15803d;
+}
 
 .stats {
     display: grid;
@@ -78,6 +154,7 @@ button {
     background: #111827;
     padding: 12px;
     border-radius: 8px;
+    margin-bottom: 8px;
 }
 
 .bar {
@@ -88,9 +165,18 @@ button {
     margin-top: 7px;
 }
 
-.fill { height: 100%; transition: width 0.3s; }
-.hp { background: #ef4444; }
-.xp { background: #eab308; }
+.fill {
+    height: 100%;
+    transition: width 0.3s;
+}
+
+.hp {
+    background: #ef4444;
+}
+
+.xp {
+    background: #eab308;
+}
 
 .monster {
     font-size: 65px;
@@ -113,8 +199,6 @@ footer {
     color: #9ca3af;
     padding: 20px;
 }
-
-.hidden { display: none; }
 </style>
 </head>
 
@@ -127,120 +211,281 @@ footer {
 
 <div class="container">
 
+<!-- АККАУНТ -->
+
 <div class="panel" id="authPanel">
+
     <h2>🔐 Аккаунт игрока</h2>
 
-    <input id="email" type="email" placeholder="Электронная почта">
-    <input id="password" type="password" placeholder="Пароль (минимум 8 символов)">
-    <input id="nickname" type="text" placeholder="Игровой никнейм">
+    <input id="email" type="email"
+    placeholder="Электронная почта">
+
+    <input id="password" type="password"
+    placeholder="Пароль (минимум 8 символов)">
+
+    <input id="nickname" type="text"
+    placeholder="Игровой никнейм">
 
     <button onclick="register()">📝 Регистрация</button>
+
     <button onclick="login()">🚪 Войти</button>
 
     <p id="authMessage"></p>
+
 </div>
 
+<!-- ПРОФИЛЬ -->
+
 <div class="panel hidden" id="playerPanel">
+
     <h2>👤 Профиль игрока</h2>
+
     <p>Никнейм: <span id="playerName"></span></p>
+
     <p>Статус: Аккаунт подключён</p>
+
     <button onclick="logout()">Выйти из аккаунта</button>
-</div> <div class="panel hidden" id="classPanel">
+
+</div>
+
+<!-- ВЫБОР КЛАССА -->
+
+<div class="panel hidden" id="classPanel">
+
     <h2>Выбери класс персонажа</h2>
 
     <button onclick="chooseClass('Воин')">⚔️ Воин</button>
+
     <button onclick="chooseClass('Стрелок')">🏹 Стрелок</button>
+
     <button onclick="chooseClass('Паладин')">🛡️ Паладин</button>
+
     <button onclick="chooseClass('Маг')">🔮 Маг</button>
+
     <button onclick="chooseClass('Жнец')">☠️ Жнец</button>
 
     <p id="classMessage"></p>
+
 </div>
+
+<!-- ГЛАВНОЕ МЕНЮ -->
+
+<div id="mainMenu" class="main-menu hidden">
+
+    <div class="menu-decoration">
+        🏰 ⚔️ 🐉
+    </div>
+
+    <h1 class="menu-title">SWAD MMORPG</h1>
+
+    <p class="menu-subtitle">
+        Мир магии, приключений и легенд
+    </p>
+
+    <p class="menu-user">
+        Герой: <span id="menuPlayerName"></span>
+    </p>
+
+    <button class="menu-button" onclick="startGame()">
+        ⚔️ НАЧАТЬ ИГРУ
+    </button>
+
+    <button class="menu-button" onclick="openMenuPage('character')">
+        👤 ПЕРСОНАЖ
+    </button>
+
+    <button class="menu-button" onclick="openMenuPage('world')">
+        🌍 КАРТА МИРА
+    </button>
+
+    <button class="menu-button" onclick="openMenuPage('inventory')">
+        🎒 ИНВЕНТАРЬ
+    </button>
+
+    <button class="menu-button" onclick="openMenuPage('encyclopedia')">
+        📖 ЭНЦИКЛОПЕДИЯ
+    </button>
+
+    <button class="menu-button" onclick="openMenuPage('settings')">
+        ⚙️ НАСТРОЙКИ
+    </button>
+
+    <div id="menuPage" class="menu-page hidden">
+
+        <h2 id="menuPageTitle"></h2>
+
+        <div id="menuPageText"></div>
+
+        <button class="menu-button" onclick="closeMenuPage()">
+            ⬅ НАЗАД
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ИГРА -->
 
 <div id="game" class="hidden">
 
-<div class="panel">
-    <h2>👤 Персонаж</h2>
-        <div class="stat">Имя: <span id="heroName"></span></div>
-        <div class="stat">Уровень: <span id="level">1</span></div>
+    <button onclick="backToMenu()">
+        🏰 Главное меню
+    </button>
+
+    <div class="panel">
+
+        <h2>👤 Персонаж</h2>
 
         <div class="stat">
-            ❤️ HP: <span id="hp">100</span>/<span id="maxhp">100</span>
-            <div class="bar">
-                <div class="fill hp" id="hpbar" style="width:100%"></div>
-            </div>
+            Имя: <span id="heroName"></span>
         </div>
 
         <div class="stat">
-            <div class="stat">Класс: <span id="heroClass"></span></div>
-            ⭐ Опыт: <span id="xp">0</span>/<span id="nextxp">100</span>
-            <div class="bar">
-                <div class="fill xp" id="xpbar" style="width:0%"></div>
-            </div>
+            Класс: <span id="heroClass"></span>
         </div>
+
+        <div class="stat">
+            Уровень: <span id="level">1</span>
+        </div>
+
+        <div class="stat">
+
+            ❤️ HP:
+            <span id="hp">100</span>/
+            <span id="maxhp">100</span>
+
+            <div class="bar">
+                <div class="fill hp"
+                id="hpbar" style="width:100%"></div>
+            </div>
+
+        </div>
+
+        <div class="stat">
+
+            ⭐ Опыт:
+            <span id="xp">0</span>/
+            <span id="nextxp">100</span>
+
+            <div class="bar">
+                <div class="fill xp"
+                id="xpbar" style="width:0%"></div>
+            </div>
+
+        </div>
+
+        <p>
+            ⚔ Сила атаки:
+            <span id="damage">10</span>
+        </p>
+
     </div>
 
-    <p>⚔ Сила атаки: <span id="damage">10</span></p>
+    <!-- ЛЕС -->
 
-<div class="panel">
-    <h2>🌲 Лес монстров</h2>
-    <div class="monster">👹</div>
-    <h3 style="text-align:center">Гоблин</h3>
+    <div class="panel">
 
-    <p style="text-align:center">
-        Здоровье монстра: <span id="monsterhp">100</span>
-    </p>
+        <h2>🌲 Лес монстров</h2>
 
-    <button class="attack" onclick="attack()">⚔ АТАКОВАТЬ</button>
-    <button class="heal" onclick="heal()">❤️ ВОСКРЕСНУТ </button>
-</div>
+        <div class="monster">👹</div>
 
-<div class="panel">
-    <h2>🎒 Инвентарь</h2>
-    <p>Зелья здоровья: <span id="potions">99999</span></p>
-    <button onclick="usePotion()">Использовать зелье</button>
-</div>
+        <h3 style="text-align:center">
+            Гоблин
+        </h3>
 
-<div class="panel">
-    <h2>📜 Журнал приключений</h2>
-    <div id="log">
-        Добро пожаловать в SWAD MMORPG!
+        <p style="text-align:center">
+
+            Здоровье монстра:
+            <span id="monsterhp">100</span>
+
+        </p>
+
+        <button class="attack" onclick="attack()">
+            ⚔ АТАКОВАТЬ
+        </button>
+
+        <button class="heal" onclick="heal()">
+            ❤️ ВОСКРЕСНУТЬ
+        </button>
+
     </div>
+
+    <!-- ИНВЕНТАРЬ -->
+
+    <div class="panel">
+
+        <h2>🎒 Инвентарь</h2>
+
+        <p>
+            Зелья здоровья:
+            <span id="potions">9999</span>
+        </p>
+
+        <button onclick="usePotion()">
+            🧪 Использовать зелье
+        </button>
+
+    </div>
+
+    <!-- ЖУРНАЛ -->
+
+    <div class="panel">
+
+        <h2>📜 Журнал приключений</h2>
+
+        <div id="log">
+            Добро пожаловать в SWAD MMORPG!
+        </div>
+
+    </div>
+
 </div>
 
 </div>
-</div>
 
-<footer>SWAD MMORPG © 2026</footer>
+<footer>
+    SWAD MMORPG © 2026
+</footer>
 
 <script>
-const SUPABASE_URL = "https://bjmvygdppvxjbxqonovv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_kH397IqnYknoIG6zeUhm9Q_sAWZhPxj";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// SUPABASE
+
+const SUPABASE_URL =
+"https://bjmvygdppvxjbxqonovv.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_kH397IqnYknoIG6zeUhm9Q_sAWZhPxj";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// ПЕРЕМЕННЫЕ
 
 let currentUser = null;
 let currentClass = null;
 let currentNickname = "";
-    
-// Игровые параметры персонажа
+
 let playerLevel = 1;
 let playerXP = 0;
-    
 let nextXP = 100;
-    
-let hp = 100;  
+
+let hp = 100;
 let maxHP = 100;
-    
+
 let damage = 10;
-    
+
 let monsterHP = 100;
 let monsterMaxHP = 100;
-    
+
 let potions = 9999;
 
-// Сохранение прогресса персонажа
+// СОХРАНЕНИЕ
+
 async function saveProgress() {
+
     if (!currentUser) return;
 
     const { error } = await db
@@ -260,15 +505,29 @@ async function saveProgress() {
     if (error) {
         message("Ошибка сохранения: " + error.message);
     }
-}
-    function authMessage(text) {
-    document.getElementById("authMessage").innerText = text;
+
 }
 
+// СООБЩЕНИЕ АККАУНТА
+
+function authMessage(text) {
+
+    document.getElementById("authMessage").innerText = text;
+
+}
+
+// РЕГИСТРАЦИЯ
+
 async function register() {
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const nickname = document.getElementById("nickname").value.trim();
+
+    const email =
+    document.getElementById("email").value.trim();
+
+    const password =
+    document.getElementById("password").value;
+
+    const nickname =
+    document.getElementById("nickname").value.trim();
 
     if (!email || !password || !nickname) {
         authMessage("Заполни все поля!");
@@ -286,13 +545,16 @@ async function register() {
     }
 
     const { data, error } = await db.auth.signUp({
+
         email: email,
         password: password,
+
         options: {
             data: {
                 nickname: nickname
             }
         }
+
     });
 
     if (error) {
@@ -306,16 +568,27 @@ async function register() {
     }
 
     currentUser = data.user;
+
     showClassSelection(nickname);
+
 }
 
-async function login() {
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+// ВХОД
 
-    const { data, error } = await db.auth.signInWithPassword({
+async function login() {
+
+    const email =
+    document.getElementById("email").value.trim();
+
+    const password =
+    document.getElementById("password").value;
+
+    const { data, error } =
+    await db.auth.signInWithPassword({
+
         email: email,
         password: password
+
     });
 
     if (error) {
@@ -324,9 +597,11 @@ async function login() {
     }
 
     currentUser = data.user;
+
     authMessage("Вход успешен. Загружаю профиль...");
 
-    const { data: profile, error: profileError } = await db
+    const { data: profile, error: profileError } =
+    await db
         .from("profiles")
         .select("nickname, character_class")
         .eq("id", currentUser.id)
@@ -340,27 +615,81 @@ async function login() {
     currentClass = profile.character_class;
 
     if (currentClass) {
-        showGame(profile.nickname);
+        await showGame(profile.nickname);
     } else {
         showClassSelection(profile.nickname);
     }
+
 }
+
+// ВЫБОР КЛАССА
+
 function showClassSelection(nickname) {
+
     currentNickname = nickname;
 
     document.getElementById("authPanel").classList.add("hidden");
+
     document.getElementById("playerPanel").classList.add("hidden");
+
+    document.getElementById("mainMenu").classList.add("hidden");
+
     document.getElementById("game").classList.add("hidden");
+
     document.getElementById("classPanel").classList.remove("hidden");
+
 }
+
+// СОЗДАНИЕ ПЕРСОНАЖА
+
+async function chooseClass(className) {
+
+    document.getElementById("classMessage").innerText =
+    "Сохраняю класс...";
+
+    const { error } = await db
+        .from("profiles")
+        .update({
+            character_class: className
+        })
+        .eq("id", currentUser.id);
+
+    if (error) {
+
+        document.getElementById("classMessage").innerText =
+        "Ошибка сохранения: " + error.message;
+
+        return;
+    }
+
+    currentClass = className;
+
+    await showGame(currentNickname);
+
+}
+
+// ЗАГРУЗКА ИГРЫ
+
 async function showGame(nickname) {
+
     document.getElementById("authPanel").classList.add("hidden");
+
+    document.getElementById("classPanel").classList.add("hidden");
+
     document.getElementById("playerPanel").classList.remove("hidden");
-    document.getElementById("game").classList.remove("hidden");
+
+    document.getElementById("mainMenu").classList.remove("hidden");
+
+    document.getElementById("game").classList.add("hidden");
 
     document.getElementById("playerName").innerText = nickname;
+
+    document.getElementById("menuPlayerName").innerText = nickname;
+
     document.getElementById("heroName").innerText = nickname;
-    document.getElementById("heroClass").innerText = currentClass || "Не выбран";
+
+    document.getElementById("heroClass").innerText =
+    currentClass || "Не выбран";
 
     const { data, error } = await db
         .from("profiles")
@@ -369,40 +698,164 @@ async function showGame(nickname) {
         .single();
 
     if (error) {
+
         message("Ошибка загрузки прогресса: " + error.message);
+
         return;
     }
 
     playerLevel = data.level;
     playerXP = data.xp;
     nextXP = data.next_xp;
+
     hp = data.hp;
     maxHP = data.max_hp;
+
     damage = data.damage;
+
     potions = data.potions;
+
     monsterHP = data.monster_hp;
 
     authMessage("");
+
     update();
+
 }
-async function chooseClass(className) {
-    document.getElementById("classMessage").innerText = "Сохраняю класс...";
 
-    const { error } = await db
-        .from("profiles")
-        .update({ character_class: className })
-        .eq("id", currentUser.id);
+// ГЛАВНОЕ МЕНЮ
 
-    if (error) {
-        document.getElementById("classMessage").innerText =
-            "Ошибка сохранения: " + error.message;
-        return;
+function startGame() {
+
+    document.getElementById("mainMenu").classList.add("hidden");
+
+    document.getElementById("game").classList.remove("hidden");
+
+    closeMenuPage();
+
+}
+
+function backToMenu() {
+
+    document.getElementById("game").classList.add("hidden");
+
+    document.getElementById("mainMenu").classList.remove("hidden");
+
+}
+
+// РАЗДЕЛЫ МЕНЮ
+
+function openMenuPage(page) {
+
+    const titles = {
+
+        character: "👤 Персонаж",
+
+        world: "🌍 Карта мира",
+
+        inventory: "🎒 Инвентарь",
+
+        encyclopedia: "📖 Энциклопедия",
+
+        settings: "⚙️ Настройки"
+
+    };
+
+    let content = "";
+
+    if (page === "character") {
+
+        content = `
+            <p>Имя: ${escapeHTML(currentNickname)}</p>
+            <p>Класс: ${escapeHTML(currentClass || "Не выбран")}</p>
+            <p>Уровень: ${playerLevel}</p>
+            <p>❤️ HP: ${hp}/${maxHP}</p>
+            <p>⚔ Сила атаки: ${damage}</p>
+            <p>⭐ Опыт: ${playerXP}/${nextXP}</p>
+        `;
+
     }
 
-    currentClass = className;
-    showGame(currentNickname);
+    if (page === "world") {
+
+        content = `
+            <p>🌍 Мир SWAD MMORPG</p>
+            <p>🏘️ Деревня Рассвета — начальная локация.</p>
+            <p>🌲 Слизневый лес — первая территория.</p>
+            <p>🐺 Волчьи холмы — скоро откроются.</p>
+            <p>👹 Гоблинские земли — скоро откроются.</p>
+            <p>⛏️ Заброшенная шахта — скоро откроется.</p>
+            <p>🗿 Древние руины — скоро откроются.</p>
+        `;
+
+    }
+
+    if (page === "inventory") {
+
+        content = `
+            <p>🧪 Зелья здоровья: ${potions}</p>
+            <p>Магические камни и другие предметы появятся здесь.</p>
+        `;
+
+    }
+
+    if (page === "encyclopedia") {
+
+        content = `
+            <p>👹 Гоблин</p>
+            <p>Первый противник начинающего приключенца.</p>
+            <p>Другие монстры будут добавлены позже.</p>
+        `;
+
+    }
+
+    if (page === "settings") {
+
+        content = `
+            <p>⚙️ Настройки SWAD MMORPG</p>
+            <p>Настройки игры будут добавлены позже.</p>
+        `;
+
+    }
+
+    document.getElementById("menuPageTitle").innerText =
+    titles[page];
+
+    document.getElementById("menuPageText").innerHTML =
+    content;
+
+    document.getElementById("menuPage").classList.remove("hidden");
+
 }
+
+function closeMenuPage() {
+
+    document.getElementById("menuPage").classList.add("hidden");
+
+}
+
+// ЭКРАНИРОВАНИЕ ИМЕНИ
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+
+    });
+
+}
+
+// ВЫХОД
+
 async function logout() {
+
     await db.auth.signOut();
 
     currentUser = null;
@@ -410,15 +863,25 @@ async function logout() {
     currentNickname = "";
 
     document.getElementById("authPanel").classList.remove("hidden");
+
     document.getElementById("playerPanel").classList.add("hidden");
+
     document.getElementById("classPanel").classList.add("hidden");
+
+    document.getElementById("mainMenu").classList.add("hidden");
+
     document.getElementById("game").classList.add("hidden");
+
 }
 
+// ВОССТАНОВЛЕНИЕ СЕССИИ
+
 async function restoreSession() {
+
     const { data } = await db.auth.getSession();
 
     if (data.session) {
+
         currentUser = data.session.user;
 
         const { data: profile, error } = await db
@@ -428,49 +891,76 @@ async function restoreSession() {
             .single();
 
         if (error) {
+
             authMessage("Ошибка загрузки профиля: " + error.message);
+
             return;
         }
 
         currentClass = profile.character_class;
 
         if (currentClass) {
-            showGame(profile.nickname);
+
+            await showGame(profile.nickname);
+
         } else {
+
             showClassSelection(profile.nickname);
+
         }
+
     }
+
 }
-// Обновление характеристик и полосок
+
+// ОБНОВЛЕНИЕ ХАРАКТЕРИСТИК
+
 function update() {
+
     document.getElementById("level").textContent = playerLevel;
+
     document.getElementById("xp").textContent = playerXP;
+
     document.getElementById("nextxp").textContent = nextXP;
 
     document.getElementById("hp").textContent = hp;
+
     document.getElementById("maxhp").textContent = maxHP;
+
     document.getElementById("damage").textContent = damage;
+
     document.getElementById("monsterhp").textContent = monsterHP;
+
     document.getElementById("potions").textContent = potions;
 
     document.getElementById("hpbar").style.width =
-        Math.max(0, hp / maxHP * 100) + "%";
+    Math.max(0, hp / maxHP * 100) + "%";
 
     document.getElementById("xpbar").style.width =
-        Math.max(0, playerXP / nextXP * 100) + "%";
+    Math.max(0, playerXP / nextXP * 100) + "%";
+
 }
 
-// Сообщения в журнале
+// ЖУРНАЛ
+
 function message(text) {
+
     const log = document.getElementById("log");
-    log.innerHTML += "<br>" + text;
+
+    log.innerHTML += "<br>" + escapeHTML(text);
+
     log.scrollTop = log.scrollHeight;
+
 }
 
-// Атака гоблина
-  async function attack() {
+// БОЙ С ГОБЛИНОМ
+
+async function attack() {
+
     if (hp <= 0) {
+
         message("Ты погиб! Нажми «Воскреснуть».");
+
         return;
     }
 
@@ -479,65 +969,99 @@ function message(text) {
     message("⚔ Ты нанес гоблину " + damage + " урона!");
 
     if (monsterHP <= 0) {
+
         message("🏆 Ты победил гоблина!");
 
         playerXP += 1;
+
         message("⭐ Получено 1 опыта!");
 
         while (playerXP >= nextXP) {
+
             playerXP -= nextXP;
+
             playerLevel++;
+
             nextXP *= 2;
 
             maxHP += 20;
+
             hp = maxHP;
+
             damage += 10;
 
             message("🎉 Новый уровень: " + playerLevel);
+
         }
 
         monsterHP = monsterMaxHP;
+
         message("👹 Появился новый гоблин!");
+
     } else {
+
         hp -= 1;
 
         if (hp < 0) hp = 0;
 
         message("👹 Гоблин атакует! Ты потерял 1 HP.");
+
     }
 
     update();
+
     await saveProgress();
+
 }
 
-// Восстановление здоровья
-function heal() {
+// ВОССТАНОВЛЕНИЕ ЗДОРОВЬЯ
+
+async function heal() {
+
     hp = maxHP;
+
     message("❤️ Здоровье восстановлено!");
+
     update();
-    saveProgress();
+
+    await saveProgress();
+
 }
 
-// Использование зелья
+// ЗЕЛЬЕ ЗДОРОВЬЯ
+
 async function usePotion() {
+
     if (potions <= 0) {
+
         message("Зелья закончились!");
+
         return;
     }
 
     if (hp >= maxHP) {
+
         message("Здоровье уже полное!");
+
         return;
     }
 
     potions--;
+
     hp = maxHP;
 
     message("🧪 Ты использовал зелье здоровья!");
+
     update();
+
     await saveProgress();
+
 }
+
+// ЗАПУСК
+
 restoreSession();
+
 </script>
 
 </body>
